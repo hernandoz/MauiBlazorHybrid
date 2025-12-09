@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="MauiBlazorHybrid/MauiBlazorHybrid.Shared/MauiBlazorHybrid.Shared.csproj" />
+  <Project Path="MauiBlazorHybrid/MauiBlazorHybrid.Web/MauiBlazorHybrid.Web.csproj" />
+  <Project Path="MauiBlazorHybrid/MauiBlazorHybrid/MauiBlazorHybrid.csproj">
+    <Deploy />
+  </Project>
+</Solution>
