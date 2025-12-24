@@ -1,6 +1,28 @@
-﻿<Router AppAssembly="typeof(Layout.MainLayout).Assembly" NotFoundPage="typeof(Pages.NotFound)">
+﻿@using System.Reflection
+
+<Router AppAssembly="typeof(Layout.MainLayout).Assembly" 
+        AdditionalAssemblies="GetAdditionalAssemblies()"
+        NotFoundPage="typeof(Pages.NotFound)">
     <Found Context="routeData">
         <RouteView RouteData="routeData" DefaultLayout="typeof(Layout.MainLayout)" />
         <FocusOnNavigate RouteData="routeData" Selector="h1" />
     </Found>
 </Router>
+
+@code {
+    [Parameter]
+    public string? AdditionalAssemblyName { get; set; }
+
+    private IEnumerable<Assembly> GetAdditionalAssemblies()
+    {
+        if (!string.IsNullOrEmpty(AdditionalAssemblyName))
+        {
+            var assembly = AppDomain.CurrentDomain.GetAssemblies()
+                .FirstOrDefault(a => a.GetName().Name == AdditionalAssemblyName);
+            if (assembly is not null)
+            {
+                yield return assembly;
+            }
+        }
+    }
+}

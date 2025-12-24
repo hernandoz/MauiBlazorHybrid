@@ -1,8 +1,35 @@
 using MauiBlazorHybrid.Shared.Services;
 using MauiBlazorHybrid.Web.Components;
 using MauiBlazorHybrid.Web.Services;
+using Microsoft.AspNetCore.Authentication.OpenIdConnect;
+using Microsoft.Identity.Web;
+using Microsoft.IdentityModel.Logging;
+using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// Enable PII logging for debugging (remove in production!)
+if (builder.Environment.IsDevelopment())
+{
+    IdentityModelEventSource.ShowPII = true;
+}
+
+// Add Microsoft Identity Web authentication for B2C
+builder.Services.AddAuthentication(OpenIdConnectDefaults.AuthenticationScheme)
+    .AddMicrosoftIdentityWebApp(options =>
+    {
+        builder.Configuration.Bind("AzureAdB2C", options);
+        // Use hybrid flow - get id_token from authorization endpoint, code for access_token
+        options.ResponseType = OpenIdConnectResponseType.CodeIdToken;
+    });
+
+builder.Services.AddAuthorization();
+
+// Add cascading authentication state for AuthorizeView components
+builder.Services.AddCascadingAuthenticationState();
+
+// enable controller endpoints for sign-in/out challenge handlers
+builder.Services.AddControllers();
 
 // Add services to the container.
 builder.Services.AddRazorComponents()
@@ -23,9 +50,17 @@ if (!app.Environment.IsDevelopment())
 app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
 app.UseHttpsRedirection();
 
+app.UseRouting();
+
+app.UseAuthentication();
+app.UseAuthorization();
+
 app.UseAntiforgery();
 
 app.MapStaticAssets();
+
+// map controllers so AccountController endpoints are reachable
+app.MapControllers();
 
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode()
